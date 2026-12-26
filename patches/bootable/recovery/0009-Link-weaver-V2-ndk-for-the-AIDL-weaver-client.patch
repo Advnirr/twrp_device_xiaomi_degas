@@ -1,0 +1,29 @@
+From: nyxianglyph <nyxianglyph@gmail.com>
+Subject: [PATCH] Link weaver-V2-ndk for the AIDL weaver client
+
+libvold now uses the AIDL weaver NDK interface (system/vold patch 0001);
+libtar.so and recovery link libvold statically and need the shared library
+on their own link line.
+---
+diff --git a/Android.mk b/Android.mk
+--- a/Android.mk
++++ b/Android.mk
+@@ -353,6 +353,7 @@ ifeq ($(TW_INCLUDE_CRYPTO), true)
+
+     LOCAL_CFLAGS += -DTW_INCLUDE_FBE_METADATA_DECRYPT
+
++    LOCAL_SHARED_LIBRARIES += android.hardware.weaver-V2-ndk
+     ifeq ($(TARGET_HW_DISK_ENCRYPTION),true)
+         ifeq ($(TARGET_CRYPTFS_HW_PATH),)
+             LOCAL_C_INCLUDES += device/qcom/common/cryptfs_hw
+diff --git a/libtar/Android.mk b/libtar/Android.mk
+--- a/libtar/Android.mk
++++ b/libtar/Android.mk
+@@ -32,6 +32,7 @@ ifeq ($(TW_INCLUDE_CRYPTO_FBE), true)
+         libbinder_ndk \
+         libext4_utils \
+         libbase \
++        android.hardware.weaver-V2-ndk \
+         libcrypto \
+         libcutils \
+         libf2fs_sparseblock \

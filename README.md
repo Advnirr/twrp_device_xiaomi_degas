@@ -13,8 +13,11 @@ Dimensity 8300-Ultra `mt6897`, HyperOS 3 / Android 16). The recovery lives in
 The released v1.0-beta (TWRP 12.1, no decryption) works: flashing, raw
 partition backup/restore, wipe, ADB, sideload, MTP, OTG and A/B slot switching.
 
-`main` is moving to twrp-14.1 with `/data` decryption. It is **not released and
-does not boot to the UI yet**.
+The twrp-14.1 port is unreleased. It includes fixes for metadata and PIN
+decryption, but this build has not been verified on hardware. In the fork,
+nyxianglyph reported working PIN unlock on `OS3.0.305.0.WNEIDXM` with a
+FocalTech panel. Fastbootd could query slots but not open logical partitions.
+
 It uses the stock MiTEE stack (tee-supplicant, KeyMint 3.0, Gatekeeper, NXP
 Weaver) inside recovery. The method comes from
 [sigmapro555eshkere's OrangeFox tree](https://github.com/notnotshuts/ofox_device_xiaomi_degas),
@@ -34,7 +37,7 @@ The bundled kernel modules and TEE blobs are from HyperOS
 | SoC | MediaTek Dimensity 8300-Ultra (`mt6897`) |
 | Partitions | A/B, virtual A/B, dynamic (super), `vendor_boot` GKI v4 |
 | Userdata | F2FS, FBE v2 `aes-256-xts` + metadata encryption (`dm-default-key`) |
-| Touch | Goodix (firmware + patched `xiaomi_touch_common.ko`) |
+| Touch | Goodix (firmware + patched `xiaomi_touch_common.ko`) or FocalTech (raw mode disabled) |
 
 ## Layout
 
@@ -49,7 +52,8 @@ device/xiaomi/degas/
   omapi/                    native OMAPI service for the Weaver HAL
   sepolicy/
 patches/                    patches for bootable/recovery (A/B slot switch, splash,
-                            twrp-14.1 build fixes)
+                            twrp-14.1 build and decryption fixes) and system/vold
+                            (AIDL Weaver)
 tools/slot_switch.py        host tool: switch A/B slot via misc bootloader_control
 docs/RESEARCH.md            decryption notes
 ```
@@ -93,6 +97,11 @@ fastboot reboot recovery
 Do not relock the bootloader with a custom `vendor_boot`.
 
 ## Credits
+
+- [nyxianglyph](https://github.com/nyxianglyph/twrp_device_xiaomi_degas):
+  AIDL Weaver integration for PIN decryption, FocalTech and logd fixes,
+  fastbootd bring-up and USB mode switching on degas.
+- OrangeFox: AIDL Weaver changes from `patch-vold-fox_14.1` adapted for TWRP.
 
 - [sigmapro555eshkere](https://github.com/notnotshuts/ofox_device_xiaomi_degas):
   OrangeFox port of this tree with working decryption. The decryption stack,
